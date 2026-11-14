@@ -20,7 +20,7 @@ object RootRunner {
         Shell.enableVerboseLogging = true
         Shell.setDefaultBuilder(
             Shell.Builder.create()
-                .setFlags(Shell.FLAG_REDIRECT_STDERR)
+                .setFlags(Shell.FLAG_REDIRECT_STDERR or Shell.FLAG_MOUNT_MASTER)
                 .setTimeout(10)
         )
     }
@@ -139,7 +139,11 @@ object RootRunner {
     ): Int = withContext(Dispatchers.IO) {
         var process: Process? = null
         try {
-            process = Runtime.getRuntime().exec("su")
+            process = try {
+                Runtime.getRuntime().exec(arrayOf("su", "--mount-master"))
+            } catch (_: Exception) {
+                Runtime.getRuntime().exec("su")
+            }
             currentProcess = process
             val outputStream = process.outputStream
             val inputStream = process.inputStream
