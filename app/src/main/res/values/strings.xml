@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">CivSwitch</string>
+    <string name="title_exploit">Exploit</string>
+    <string name="title_persist">Persistence</string>
+    <string name="title_diagnostics">Diagnostics</string>
+</resources>
