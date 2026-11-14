@@ -165,6 +165,7 @@ object UsbGadgetManager {
      */
     fun stop(scope: CoroutineScope, onLog: (String) -> Unit) {
         isStopping.set(true)
+        RootRunner.terminateCurrentProcess()
         activeJob?.cancel()
         activeJob = null
 

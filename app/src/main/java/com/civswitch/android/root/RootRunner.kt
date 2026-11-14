@@ -104,6 +104,20 @@ object RootRunner {
         }
     }
 
+    @Volatile
+    private var currentProcess: Process? = null
+
+    /**
+     * Terminate the currently running root process if any.
+     */
+    fun terminateCurrentProcess() {
+        try {
+            currentProcess?.outputStream?.close()
+            currentProcess?.destroy()
+        } catch (_: Exception) {}
+        currentProcess = null
+    }
+
     /**
      * Run a root shell command and capture lines continuously.
      */
@@ -112,8 +126,10 @@ object RootRunner {
         inputData: String? = null,
         onLine: (String) -> Unit
     ): Int = withContext(Dispatchers.IO) {
+        var process: Process? = null
         try {
-            val process = Runtime.getRuntime().exec("su")
+            process = Runtime.getRuntime().exec("su")
+            currentProcess = process
             val outputStream = process.outputStream
             val inputStream = process.inputStream
             val errorStream = process.errorStream
@@ -127,8 +143,8 @@ object RootRunner {
                 outputStream.flush()
             }
 
-            // Close stdin so target knows input ended
-            outputStream.close()
+            // Do not close outputStream here. civswitch.py watch_launcher monitors stdin for EOF.
+            // Keeping stdin open signals that the Android app is alive and macro is actively executing.
 
             val reader = BufferedReader(InputStreamReader(inputStream))
             var line: String?
@@ -145,6 +161,13 @@ object RootRunner {
         } catch (e: Exception) {
             onLine("[EXCEPTION] ${e.localizedMessage}")
             -1
+        } finally {
+            try { process?.outputStream?.close() } catch (_: Exception) {}
+            try { process?.inputStream?.close() } catch (_: Exception) {}
+            try { process?.errorStream?.close() } catch (_: Exception) {}
+            if (currentProcess == process) {
+                currentProcess = null
+            }
         }
     }
 

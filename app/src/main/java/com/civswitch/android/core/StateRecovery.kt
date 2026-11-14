@@ -60,7 +60,7 @@ object StateRecovery {
         val cmds = """
             # Unbind any custom UDC
             for f in /sys/kernel/config/usb_gadget/*/UDC /config/usb_gadget/*/UDC; do
-                [ -f "$f" ] && echo "" > "$f" 2>/dev/null || true
+                [ -f "${'$'}f" ] && echo "" > "${'$'}f" 2>/dev/null || true
             done
             # Remove locks
             rm -rf /data/local/tmp/civswitch-state /dev/usb-ffs/civswitch
