@@ -17,7 +17,7 @@ object StateRecovery {
     )
 
     suspend fun getDiagnostics(pythonPath: String?): SystemDiagnostics = withContext(Dispatchers.IO) {
-        val rooted = try { Shell.isAppGrantedRoot() == true } catch (_: Exception) { false }
+        val rooted = try { Shell.getShell().isRoot } catch (_: Exception) { false }
 
         var selinux = "Unknown"
         var udc = "None detected"

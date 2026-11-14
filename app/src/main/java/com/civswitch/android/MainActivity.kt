@@ -87,11 +87,22 @@ class MainActivity : ComponentActivity() {
                     actions = {
                         if (isRootGranted) {
                             Badge(containerColor = Color(0xFF2EA043), modifier = Modifier.padding(end = 16.dp)) {
-                                Text("ROOTED", color = Color.White, modifier = Modifier.padding(horizontal = 4.dp))
+                                Text("ROOTED", color = Color.White, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                         } else {
-                            Badge(containerColor = Color(0xFFDA3633), modifier = Modifier.padding(end = 16.dp)) {
-                                Text("NO ROOT", color = Color.White, modifier = Modifier.padding(horizontal = 4.dp))
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        logs.add("[SYS] Requesting Superuser permission...")
+                                        isRootGranted = RootRunner.requestRoot()
+                                        logs.add(if (isRootGranted) "[SYS] Root access: GRANTED" else "[SYS] Root access: DENIED or NOT ROOTED (check Magisk/KernelSU)")
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDA3633)),
+                                modifier = Modifier.padding(end = 16.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text("GRANT ROOT", color = Color.White, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -147,6 +158,13 @@ class MainActivity : ComponentActivity() {
                                 progress = progress,
                                 logs = logs,
                                 isRootGranted = isRootGranted,
+                                onRequestRoot = {
+                                    scope.launch {
+                                        logs.add("[SYS] Requesting Superuser permission...")
+                                        isRootGranted = RootRunner.requestRoot()
+                                        logs.add(if (isRootGranted) "[SYS] Root access: GRANTED" else "[SYS] Root access: DENIED or NOT ROOTED (check Magisk/KernelSU)")
+                                    }
+                                },
                                 onRunTest = {
                                     UsbGadgetManager.startExecution(
                                         context = this@MainActivity,

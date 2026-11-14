@@ -27,12 +27,23 @@ object RootRunner {
 
     /**
      * Check whether root (su) access is granted.
+     * Initializes the root shell to trigger the Superuser prompt in Magisk/KernelSU.
      */
-    suspend fun isRootAvailable(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun isRootAvailable(): Boolean = requestRoot()
+
+    /**
+     * Explicitly request root access, clearing any stale cached non-root shell.
+     */
+    suspend fun requestRoot(): Boolean = withContext(Dispatchers.IO) {
         try {
-            Shell.isAppGrantedRoot() == true
+            val cached = Shell.getCachedShell()
+            if (cached != null && !cached.isRoot) {
+                try { cached.close() } catch (_: Exception) {}
+            }
+            val shell = Shell.getShell()
+            shell.isRoot
         } catch (e: Exception) {
-            Log.e(TAG, "Root check failed", e)
+            Log.e(TAG, "Root request failed", e)
             false
         }
     }
